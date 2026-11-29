@@ -1,0 +1,15 @@
+{
+  "tuner": {
+    "sr": 44100,
+    "block": 512,
+    "window": 2048,
+    "fmin": 65.41,
+    "fmax": 1046.5,
+    "threshold": 0.15,
+    "min_rms_dbfs": -50.0,
+    "median_of": 3,
+    "hysteresis_cents": 25.0,
+    "a4_hz": 440.0
+  },
+  "sr": 44100
+}

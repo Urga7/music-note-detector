@@ -1,0 +1,98 @@
+{
+  "seeds": [
+    1000,
+    1049
+  ],
+  "scenarios": [
+    "A_in_tune",
+    "B_offset",
+    "C_drift",
+    "D_drift_isolated",
+    "E_vibrato_glides"
+  ],
+  "stage1_grid": {
+    "q": [
+      2.0,
+      5.0,
+      10.0,
+      20.0,
+      40.0,
+      80.0,
+      160.0
+    ],
+    "r_sd": [
+      8.0,
+      10.0,
+      15.0,
+      20.0,
+      25.0
+    ]
+  },
+  "stage2_grid": {
+    "huber_c": [
+      0.75,
+      1.0,
+      1.25,
+      1.5,
+      2.0,
+      2.5,
+      Infinity
+    ],
+    "reopen_after": [
+      2,
+      3,
+      4,
+      1000000000
+    ]
+  },
+  "stage3_grid": {
+    "init": [
+      [
+        "first_notes",
+        1,
+        null
+      ],
+      [
+        "first_notes",
+        2,
+        null
+      ],
+      [
+        "first_notes",
+        4,
+        null
+      ],
+      [
+        "first_notes",
+        6,
+        null
+      ],
+      [
+        "first_notes",
+        8,
+        null
+      ],
+      [
+        "first_notes",
+        12,
+        null
+      ],
+      [
+        "a440",
+        null,
+        20.0
+      ],
+      [
+        "a440",
+        null,
+        30.0
+      ],
+      [
+        "a440",
+        null,
+        50.0
+      ]
+    ]
+  },
+  "condition": "oracle (true sung note pitches)"
+}

@@ -1,0 +1,60 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+
+# --- IDEs / OS ---
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- LaTeX build artifacts (keep .tex, .cls, .bib and the final PDFs) ---
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+
+# --- Course materials (other students' example reports, official template) ---
+# Kept locally for reference only; not ours to publish.
+course/
+
+# --- Third-party reference code (official pYIN repo with its own .git) ---
+# Re-create with: git clone https://github.com/c4dm/pyin.git third_party/pyin
+third_party/
+
+# --- Audio and datasets (large, regenerable or downloadable) ---
+data/*
+!data/README.md
+*.wav
+*.flac
+*.ogg
+*.mp3
+
+# --- Experiment outputs ---
+# Small text results (configs, environment info, metrics CSV/JSON) and figures are
+# committed for reproducibility; bulky intermediate files are not.
+results/**/*.npz
+results/**/*.npy
+results/**/audio/

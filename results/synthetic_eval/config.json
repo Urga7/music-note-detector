@@ -1,0 +1,48 @@
+{
+  "scenarios": [
+    "A_in_tune",
+    "B_offset",
+    "C_drift",
+    "D_drift_isolated",
+    "E_vibrato_glides",
+    "F_boundary"
+  ],
+  "seeds": [
+    0,
+    29
+  ],
+  "pyin": {
+    "sr": 22050,
+    "fmin": 65.41,
+    "fmax": 1046.5,
+    "frame_length": 1024,
+    "hop_length": 256,
+    "min_rms_db": -35.0,
+    "min_voiced_prob": 0.1,
+    "refine": true
+  },
+  "segmentation": {
+    "max_gap_s": 0.05,
+    "smooth_s": 0.15,
+    "change_semitones": 0.6,
+    "change_min_s": 0.04,
+    "min_note_s": 0.1,
+    "trim_start_s": 0.06,
+    "trim_start_frac": 0.2,
+    "trim_end_frac": 0.1
+  },
+  "kalman": {
+    "q": 80.0,
+    "r": 625.0,
+    "huber_c": 1.0,
+    "init_notes": 12,
+    "reopen_after": 1000000000,
+    "init": "first_notes",
+    "p0": 900.0
+  },
+  "onset_tolerance_s": 0.05,
+  "conditions": [
+    "measured",
+    "oracle"
+  ]
+}

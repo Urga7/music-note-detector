@@ -1,0 +1,53 @@
+{
+  "q": 80.0,
+  "r": 625.0,
+  "r_sd": 25.0,
+  "huber_c": 1.0,
+  "reopen_after": 1000000000,
+  "init": "first_notes",
+  "init_notes": 12,
+  "p0_sd": null,
+  "stage1": {
+    "q": 80.0,
+    "r_sd": 25.0,
+    "acc_A_in_tune": 0.998125,
+    "acc_B_offset": 0.978125,
+    "acc_C_drift": 0.986875,
+    "acc_D_drift_isolated": 0.913125,
+    "acc_E_vibrato_glides": 0.99375,
+    "acc_mean": 0.974,
+    "tuning_mae": 7.557065955770973,
+    "iso_shift_cents": 9.185063673937215,
+    "normal_shift_cents": 4.061176920270538,
+    "acc_after_isolated": 0.8965555555555556
+  },
+  "stage2": {
+    "huber_c": 1.0,
+    "reopen_after": 1000000000,
+    "acc_A_in_tune": 0.998125,
+    "acc_B_offset": 0.978125,
+    "acc_C_drift": 0.985625,
+    "acc_D_drift_isolated": 0.914375,
+    "acc_E_vibrato_glides": 0.994375,
+    "acc_mean": 0.9741250000000001,
+    "tuning_mae": 7.66672514064484,
+    "iso_shift_cents": 6.89974653966299,
+    "normal_shift_cents": 3.7308554924892525,
+    "acc_after_isolated": 0.8987777777777778
+  },
+  "stage3": {
+    "init": "first_notes",
+    "init_notes": 12,
+    "p0_sd": null,
+    "acc_A_in_tune": 0.998125,
+    "acc_B_offset": 0.978125,
+    "acc_C_drift": 0.985625,
+    "acc_D_drift_isolated": 0.914375,
+    "acc_E_vibrato_glides": 0.994375,
+    "acc_mean": 0.9741250000000001,
+    "tuning_mae": 7.66672514064484,
+    "iso_shift_cents": 6.89974653966299,
+    "normal_shift_cents": 3.7308554924892525,
+    "acc_after_isolated": 0.8987777777777778
+  }
+}

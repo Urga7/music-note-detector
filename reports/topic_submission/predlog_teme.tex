@@ -1,0 +1,69 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[slovene]{babel}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Trener intonacije, ki prepozna, katero noto je pevec želel zapeti},pdfauthor={Urban Gajšek}}
+
+\raggedbottom
+\begin{document}
+
+\title{Trener intonacije, ki prepozna,\\katero noto je pevec želel zapeti}
+
+\author{\IEEEauthorblockN{Urban Gajšek}
+\IEEEauthorblockA{Fakulteta za računalništvo in informatiko, Univerza v Ljubljani\\
+Predlog teme laboratorijske naloge pri predmetu Računalniška zvočna produkcija, 2026/2027}}
+
+\maketitle
+
+\section{Problem}
+
+Uglaševalnik za kitaro in aplikacije za vadbo petja delujejo podobno. Iz zvoka izmerijo višino tona in povedo, kateri noti je ton najbližji ter za koliko je previsok ali prenizek. Pri tem predpostavljajo standardno uglasitev, pri kateri ima ton A4 frekvenco 440~Hz.
+
+Pri kitari to deluje dobro, pri petju pa pogosto ne. Glas niha (vibrato), pevec v noto pogosto zdrsne od spodaj, predvsem pa človek, ki poje brez spremljave, nima zunanje reference. Celo pesem lahko zato poje nekoliko previsoko ali prenizko, višina pa se mu med petjem lahko tudi počasi premika. Raziskava~\cite{mauch2014intonation} je takšno premikanje opazila v približno petini posnetkov. Če ton pade med dve noti, aplikacija ugiba in pevca lahko oceni slabo, čeprav je melodijo zapel pravilno, le v svoji uglasitvi.
+
+Glavno vprašanje naloge je zato, katero noto je pevec želel zapeti in kako blizu ji je bil, če upoštevamo njegovo lastno uglasitev.
+
+\section{Cilji}
+
+Nalogo bom gradil v treh korakih, od preprostega k zahtevnejšemu.
+\begin{enumerate}
+\item Uglaševalnik za kitaro, ki v realnem času prikaže najbližjo noto in odstopanje od nje.
+\item Zanesljivo merjenje višine posamezne zapete note kljub nihanju glasu in drsenju v noto.
+\item Ocenjevanje zapete melodije. Program bo sproti sledil pevčevi uglasitvi, za vsako noto določil, katero noto je pevec želel zapeti, in ocenil, kako natančno jo je zadel ter ali so razmiki med notami pravilni.
+\end{enumerate}
+Rešitve ne bom gradil iz nič. Osnova bo uveljavljen odprtokodni algoritem pYIN~\cite{mauch2014pyin}, ki zanesljivo izmeri višino tona in posnetek razdeli na note. pYIN pa ne odloči, katero noto je pevec želel zapeti, in tu bo moj prispevek.
+
+\section{Tehnologije}
+
+Rešitev bom napisal v jeziku Python s knjižnicami librosa (vsebuje pYIN), sounddevice (zajem z mikrofona), matplotlib (grafi) in mir\_eval (mere točnosti). Rezultate bom vizualno preverjal v programu Tony. Za preizkuse bom uporabil kitarske tone iz javne zbirke NSynth, lastne posnetke in javno zbirko petja z ročno označenimi notami~\cite{molina2014evaluation}.
+
+\section{Pristop}
+
+Program bo zvok razdelil na kratke odseke in v vsakem izmeril višino tona. Zaporedne odseke s podobno višino bo združil v note. Za vsako noto bo določil njeno višino, pri čemer bo izpustil začetno drsenje in povprečil nihanje glasu.
+
+Nato bo ocenil pevčevo trenutno uglasitev in jo sproti popravljal glede na zadnje zapete note. Šele glede na to uglasitev bo za vsako noto izbral najbližjo noto lestvice, izračunal, za koliko jo je pevec zgrešil, in sestavil skupno oceno. V poročilu bom postopek opisal tudi formalno, s skritim modelom Markova in Kalmanovim filtrom. Program bo deloval kot uglaševalnik v realnem času in kot analiza posnetka z grafom zapetih in nameravanih not.
+
+\section{Preverjanje in vrednotenje}
+
+Pravilnost bom preveril na umetno ustvarjenih tonih z znano višino in s primerjavo z uradno izvedbo algoritma pYIN na njenih testnih posnetkih.
+
+Uglaševalnik bom primerjal z drugimi metodami, od preprostega iskanja najmočnejše frekvence do nevronskih mrež PESTO in CREPE, glede na točnost in hitrost.
+
+Pri petju bom na zbirki~\cite{molina2014evaluation} meril, kako pogosto program prepozna nameravano noto. Primerjal bom preprosto zaokroževanje na standardno uglasitev, eno uglasitev za ves posnetek in svoj pristop, ki uglasitvi sledi skozi čas. Na umetnih melodijah z znanim premikanjem uglasitve bom preveril, kdaj posamezni pristopi odpovejo. Če ves posnetek umetno zvišam, se ocena razmikov med notami ne sme spremeniti.
+
+\begin{thebibliography}{9}
+
+\bibitem{mauch2014intonation}
+M.~Mauch, K.~Frieler in S.~Dixon, »Intonation in unaccompanied singing: Accuracy, drift, and a model of reference pitch memory,« \emph{J. Acoust. Soc. Am.}, let.~136, št.~1, str.~401--411, 2014.
+
+\bibitem{mauch2014pyin}
+M.~Mauch in S.~Dixon, »pYIN: A fundamental frequency estimator using probabilistic threshold distributions,« v \emph{Proc. IEEE ICASSP}, 2014.
+
+\bibitem{molina2014evaluation}
+E.~Molina, A.~M.~Barbancho, L.~J.~Tardón in I.~Barbancho, »Evaluation framework for automatic singing transcription,« v \emph{Proc. 15th ISMIR}, 2014.
+
+\end{thebibliography}
+
+\end{document}

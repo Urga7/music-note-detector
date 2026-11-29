@@ -1,0 +1,38 @@
+{
+  "boundary_equivalence": {
+    "blocks_compared": 1974,
+    "max_abs_diff_cents": 0.0
+  },
+  "default_config": {
+    "block": 512,
+    "window": 2048,
+    "block_ms": 11.609977324263038,
+    "window_ms": 46.439909297052154,
+    "algorithmic_delay_ms": 34.82993197278912,
+    "step_response_ms": 44.897959183673564,
+    "cpu_ms_median": 0.19514999803504907,
+    "cpu_ms_p99": 0.24285800114739686,
+    "cpu_load_frac": 0.01680881819012825,
+    "steady_mean_cents": 10.01177903834464,
+    "steady_jitter_cents": 0.006436346964748096,
+    "fmin_hz": 65.4
+  },
+  "flicker_near_boundary": {
+    "hysteresis_0c": {
+      "note_changes_per_s": 10.75,
+      "shown_A4_frac": 0.5601173020527859
+    },
+    "hysteresis_5c": {
+      "note_changes_per_s": 10.75,
+      "shown_A4_frac": 0.5571847507331378
+    },
+    "hysteresis_15c": {
+      "note_changes_per_s": 10.75,
+      "shown_A4_frac": 0.5747800586510264
+    },
+    "hysteresis_25c": {
+      "note_changes_per_s": 0.25,
+      "shown_A4_frac": 0.9706744868035191
+    }
+  }
+}

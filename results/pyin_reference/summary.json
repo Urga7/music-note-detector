@@ -1,0 +1,35 @@
+{
+  "pyin_cpu_per_audio_s": 0.04285800564968028,
+  "bob_02_frames": {
+    "raw_pitch_accuracy": 0.8545609185626196,
+    "raw_chroma_accuracy": 0.8639166489474803,
+    "voicing_recall": 0.8802891771209866,
+    "voicing_false_alarm": 0.03053754444676846,
+    "overall_accuracy": 0.9124841838886546,
+    "median_abs_cents_both_voiced": 3.96343010117411,
+    "octave_errors_frac": 0.010579466217840828
+  },
+  "bob_02_notes": {
+    "n_reference": 91,
+    "n_ours": 95,
+    "onset_p_50ms": 0.7789473684210526,
+    "onset_r_50ms": 0.8131868131868132,
+    "onset_f_50ms": 0.7956989247311829,
+    "onset_f_100ms": 0.8709677419354839,
+    "matched_pitch_median_abs_cents": 4.783795872945618,
+    "matched_pitch_within_50c": 0.918918918918919
+  },
+  "own_yin_ms_per_frame": 0.1328656462585034,
+  "tones_max_error_cents": {
+    "pyin_raw_median_abs_cents": 13.096,
+    "pyin_median_abs_cents": 2.074,
+    "librosa_yin_median_abs_cents": 14.76,
+    "own_yin_median_abs_cents": 2.075
+  },
+  "tones_mean_error_cents": {
+    "pyin_raw_median_abs_cents": 3.3631428571428574,
+    "pyin_median_abs_cents": 0.29178571428571426,
+    "librosa_yin_median_abs_cents": 3.3017142857142856,
+    "own_yin_median_abs_cents": 0.29282142857142857
+  }
+}

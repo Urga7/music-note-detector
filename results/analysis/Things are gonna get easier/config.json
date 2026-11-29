@@ -1,0 +1,38 @@
+{
+  "input": "data/own/Things are gonna get easier.m4a",
+  "model_plotted": "kalman",
+  "pyin": {
+    "sr": 22050,
+    "fmin": 65.41,
+    "fmax": 1046.5,
+    "frame_length": 1024,
+    "hop_length": 256,
+    "min_rms_db": -35.0,
+    "min_voiced_prob": 0.1,
+    "refine": true
+  },
+  "segmentation": {
+    "max_gap_s": 0.05,
+    "smooth_s": 0.15,
+    "change_semitones": 0.6,
+    "change_min_s": 0.04,
+    "min_note_s": 0.1,
+    "trim_start_s": 0.06,
+    "trim_start_frac": 0.2,
+    "trim_end_frac": 0.1
+  },
+  "kalman": {
+    "q": 80.0,
+    "r": 625.0,
+    "huber_c": 1.0,
+    "init_notes": 12,
+    "reopen_after": 1000000000,
+    "init": "first_notes",
+    "p0": 900.0
+  },
+  "scoring": {
+    "full_cents": 20.0,
+    "zero_cents": 50.0,
+    "max_interval_gap_s": 1.0
+  }
+}

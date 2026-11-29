@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "notedetector"
+version = "0.2.0"
+description = "Intonation trainer that decides which note a singer intended, tracking the singer's own tuning"
+authors = [{ name = "Urban Gajšek" }]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "librosa>=0.10",
+    "mir_eval>=0.7",
+    "matplotlib>=3.8",
+    "soundfile>=0.12",
+]
+
+[project.optional-dependencies]
+live = ["sounddevice>=0.4"]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
