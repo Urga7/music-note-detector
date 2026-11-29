@@ -25,6 +25,7 @@ src/notedetector/   pitch.py       pYIN wrapper, own YIN, pitch units
                     scoring.py     note points, interval errors, take score
                     synth.py       synthetic sung melodies with known intended notes
                     evaluate.py    metrics: f0 / segmentation / note pitch / intended note
+                    datasets.py    loader for vocadito (real solo singing, expert annotations)
                     experiments.py one synthetic take through the whole pipeline
                     realtime.py    block-based tuner (ring buffer + YIN + hysteresis)
                     analysis.py    end-to-end analysis of a recording
@@ -60,6 +61,7 @@ to a temporary .wav with [ffmpeg](https://ffmpeg.org/), which must be on `PATH`.
 | `python scripts/tune_kalman.py` | chooses Kalman parameters on validation seeds 1000–1049 | `results/kalman_validation/` |
 | `python scripts/run_synthetic_eval.py` | main comparison on test seeds 0–29 (`--figures-only` redraws figures) | `results/synthetic_eval/` |
 | `python scripts/compare_pyin_reference.py` | our pYIN vs. official pYIN; tones of known pitch | `results/pyin_reference/` |
+| `python scripts/eval_vocadito.py` | real singing: f0 vs. corrected f0, notes vs. two annotators, how real singers drift | `results/vocadito/` |
 | `python scripts/transposition_test.py` | raising the whole take must not change interval errors | `results/transposition/` |
 | `python scripts/eval_realtime.py` | block-boundary check, latency budget, flicker | `results/realtime/` |
 | `python scripts/tuner.py --log results/realtime/live.csv` | live tuner from the microphone, logs capture→display latency | console + CSV |

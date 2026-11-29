@@ -116,3 +116,24 @@ def test_synth_ground_truth_consistent():
     _, gt = synthesize(0, SynthConfig(offset_cents=30.0, intonation_sd=0.0, jitter_cents=0.0),
                        audio=False)
     np.testing.assert_allclose(100 * (gt.sung - gt.target), 30.0)
+
+
+def test_vocadito_loader(tmp_path):
+    import soundfile as sf
+    from notedetector.datasets import load_vocadito
+
+    for d in ("Audio", "Annotations/F0", "Annotations/Notes"):
+        (tmp_path / d).mkdir(parents=True)
+    for n in (2, 10):                                   # numeric, not alphabetical order
+        sf.write(tmp_path / "Audio" / f"vocadito_{n}.wav", np.zeros(4410, np.float32), 44100)
+        (tmp_path / "Annotations/F0" / f"vocadito_{n}_f0.csv").write_text("0.0,0.0\n0.0058,220.0\n")
+        (tmp_path / "Annotations/Notes" / f"vocadito_{n}_notesA1.csv").write_text(
+            "0.5,261.6,0.25\n0.1,220.0,0.2\n")             # unsorted on purpose
+    (tmp_path / "vocadito_metadata.csv").write_text(
+        "track_id,singer_id,average_pitch,language\n2,S1,57,English\n10,S2,60,French\n")
+    tracks = load_vocadito(tmp_path)
+    assert [t.track_id for t in tracks] == [2, 10]
+    a1 = tracks[0].notes["A1"]
+    np.testing.assert_allclose(a1.onset, [0.1, 0.5])
+    np.testing.assert_allclose(a1.offset, [0.3, 0.75])
+    assert "A2" not in tracks[0].notes and tracks[1].meta["language"] == "French"

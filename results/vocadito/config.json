@@ -1,6 +1,6 @@
 {
-  "input": "data/own/Things are gonna get easier.m4a",
-  "model_plotted": "kalman",
+  "dataset": "vocadito",
+  "root": "C:\\Git\\music-note-detector\\data\\vocadito",
   "pyin": {
     "sr": 22050,
     "fmin": 65.41,
@@ -30,9 +30,7 @@
     "init": "first_notes",
     "p0": 900.0
   },
-  "scoring": {
-    "full_cents": 20.0,
-    "zero_cents": 50.0,
-    "max_interval_gap_s": 1.0
-  }
+  "onset_tolerance_s": 0.05,
+  "pitch_tolerance_cents": 50.0,
+  "offset_ratio": 0.2
 }

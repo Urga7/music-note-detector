@@ -1,0 +1,353 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[slovene]{babel}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Trener intonacije, ki prepozna, katero noto je pevec želel zapeti -- vmesno poročilo},
+            pdfauthor={Urban Gajšek}}
+\graphicspath{{figures/}}
+\DeclareMathOperator{\round}{round}
+\DeclareMathOperator{\clip}{clip}
+
+\begin{document}
+
+\title{Trener intonacije, ki prepozna,\\katero noto je pevec želel zapeti}
+
+\author{\IEEEauthorblockN{Urban Gajšek}
+\IEEEauthorblockA{Fakulteta za računalništvo in informatiko, Univerza v Ljubljani\\
+Vmesno poročilo laboratorijske naloge pri predmetu Računalniška zvočna produkcija, 2026/2027}}
+
+\maketitle
+
+% ============================================================================
+\section{Cilji naloge}
+
+Uglaševalniki in aplikacije za vadbo petja izmerijo višino tona in povedo, kateri noti je
+najbližji. Pri tem predpostavljajo standardno uglasitev, pri kateri ima ton A4 frekvenco
+440~Hz. Pri kitari to deluje dobro, pri petju pa pogosto ne. Pevec, ki poje brez
+spremljave, nima zunanje reference, zato pogosto poje nekoliko previsoko ali prenizko,
+njegova uglasitev pa se med petjem lahko tudi počasi premika~\cite{mauch2014intonation}.
+Če tako zapeti ton pade med dve noti, ga aplikacija oceni kot napačnega, čeprav je pevec
+melodijo zapel pravilno, le v svoji uglasitvi.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_synthetic_analysis}
+\caption{Analiza umetnega posnetka, pri katerem se pevčeva uglasitev počasi premika in ki
+vsebuje tri slabo zapete note. Zgoraj so izmerjene višine, izmerjene in nameravane note ter
+mreža poltonov v pevčevi uglasitvi, na sredini ocenjena in dejanska uglasitev, spodaj pa
+odstopanje vsake note od nameravane. V modrem pasu nota dobi vse točke.}
+\label{fig:analiza}
+\end{figure*}
+
+Cilj naloge je program, ki za vsako zapeto noto ugotovi, katero noto je pevec želel
+zapeti, in oceni, kako natančno jo je zadel glede na njegovo lastno uglasitev. Nalogo
+gradim v treh korakih: najprej uglaševalnik v realnem času, nato zanesljivo merjenje višine
+posamezne note kljub nihanju glasu in zdrsom v noto, na koncu pa ocenjevanje celotne
+melodije, pri katerem program sproti sledi pevčevi uglasitvi. Po priporočilu asistenta je
+prva uporabna različica analiza posnetka, ki na enem grafu pokaže izmerjene višine,
+ocenjeno uglasitev, nameravane note in odstopanja od njih (slika~\ref{fig:analiza}).
+
+\emph{Kaj je nameravana nota.} Ker ne vem, v kateri tonaliteti pevec poje, upoštevam vseh
+dvanajst poltonov. Program najprej oceni pevčevo uglasitev $r_k$, torej za koliko centov
+poje nad ali pod standardno uglasitvijo. Nameravana nota $n_k$ je nato tista nota, ki je
+izmerjeni višini $p_k$ najbližja, ko to odstopanje upoštevamo, $d_k$ pa je preostalo
+odstopanje od nje:
+\begin{align}
+n_k &= \round\left(p_k - r_k/100\right), \\
+d_k &= 100\,(p_k - n_k) - r_k .
+\end{align}
+Pri tem je $p_k$ višina v poltonih (število MIDI), $r_k$ in $d_k$ pa sta v centih. Nota, ki
+je od nameravane oddaljena največ 20 centov, dobi vse točke, pri 50 centih pa nobene.
+Pravilnost razmikov med zaporednimi notami ocenjujem posebej, saj ni odvisna od
+uglasitve.
+
+Metoda ima eno omejitev, ki je ni mogoče odpraviti: brez zunanje reference ne moremo
+ločiti, ali pevec poje neko noto 60 centov previsoko ali sosednjo noto 40 centov prenizko.
+Note, ki so blizu takšne meje, program zato označi kot dvoumne.
+
+\emph{Moj prispevek} je primerjava treh načinov določanja uglasitve na enakih izmerjenih
+notah: standardne uglasitve, ene uglasitve za ves posnetek in Kalmanovega filtra, ki
+pevčevi uglasitvi sledi sproti in ga je zato mogoče uporabiti tudi v realnem času.
+
+% ============================================================================
+\section{Primerjava z najsodobnejšimi pristopi}
+
+\emph{Merjenje višine tona.} Klasični algoritem YIN~\cite{decheveigne2002yin} išče periodo
+signala tako, da ga primerja z zamaknjeno kopijo samega sebe. pYIN~\cite{mauch2014pyin}
+izračuna več možnih višin in s skritim modelom Markova izbere najbolj verjetno zaporedje.
+Na njem temelji program Tony, s katerim raziskovalci ročno označujejo posnetke
+petja~\cite{mauch2015tony}. Novejši pristopi, na primer CREPE~\cite{kim2018crepe} in
+PESTO~\cite{riou2023pesto}, uporabljajo nevronske mreže. Bolje prenašajo šum, a so
+računsko zahtevnejši. Za osnovo sem izbral pYIN, ker je hiter in je jasno, kako deluje,
+nevronske mreže pa bom vključil v primerjavo uglaševalnikov.
+
+\emph{Zapis petja v note.} Tudi pYIN zna posnetek razdeliti na note. Najboljši sodobni
+sistemi za ta namen so nevronske mreže, naučene na velikih zbirkah petja, kot je
+MIR-ST500~\cite{wang2021mirst500}. Za vrednotenje se uporabljajo mere, ki so jih
+predlagali Molina in sodelavci~\cite{molina2014evaluation} in so na voljo v knjižnici
+mir\_eval~\cite{raffel2014mireval}. Vsi ti sistemi pa povedo le, kaj je bilo zapeto, ne
+pa, kaj je pevec želel zapeti.
+
+\emph{Uglasitev.} Uglasitev celotnega posnetka je mogoče oceniti s krožnim povprečjem
+odmikov not od najbližjih poltonov~\cite{dressler2007tuning}; tako deluje moj globalni
+model. Mauch in sodelavci~\cite{mauch2014intonation} so izmerili, kako natančno pojejo
+pevci brez spremljave in kako se jim uglasitev premika, niso pa se ukvarjali s sprotnim
+ocenjevanjem not. Uglaševalniki in karaoke igre, kot sta UltraStar in Performous,
+ocenjujejo glede na 440~Hz ali glede na vnaprej znano melodijo. Moj pristop znane melodije
+ne potrebuje, uglasitvi sledi sproti, vpliv posamezne slabo zapete note pa omeji po
+zgledu robustnih statističnih metod~\cite{huber1964robust}.
+
+% ============================================================================
+\section{Opravljeno delo}
+
+\subsection{Kako program deluje}
+
+Program je napisan v Pythonu. Iz posnetka najprej izmeri višino tona, nato meritve
+združi v note, za vsako noto določi nameravano noto in na koncu izračuna oceno.
+
+\emph{Merjenje višine.} Uporabljam pYIN iz knjižnice librosa. Med delom sem naletel na
+dve težavi. Librosa je kot petje označila tudi tiho šumenje v ozadju, zato zdaj upoštevam
+le dovolj glasne dele posnetka. Poleg tega librosa višino zaokroži na deset centov, kar
+je za ocenjevanje intonacije preveč grobo. Vsako meritev zato natančneje določim z
+algoritmom YIN v bližini višine, ki jo vrne pYIN. Napaka na testnih tonih se je s tem
+zmanjšala za več kot desetkrat.
+
+\emph{Note.} Zaporedne meritve s podobno višino združim v noto. Višina note je mediana
+meritev, pri čemer izpustim začetni zdrs v noto. Mediana poskrbi tudi za to, da nihanje
+glasu (vibrato) ne vpliva na višino note.
+
+\emph{Določanje uglasitve.} Standardni model vedno predpostavi uglasitev 440~Hz. Globalni
+model iz vseh not izračuna eno uglasitev za ves posnetek. Kalmanov
+filter~\cite{kalman1960} pa hrani trenutno oceno pevčeve uglasitve $x_k$ in podatek o
+tem, kako zanesljiva je. Predpostavljam, da se uglasitev med notami spreminja le malo in
+naključno, vsaka zapeta nota pa od nje odstopa za naključno napako pevca:
+\begin{equation}
+x_k = x_{k-1} + w_k, \qquad z_k = 100\,(p_k - n_k) = x_k + v_k .
+\end{equation}
+Pri tem $w_k$ opisuje premikanje uglasitve, $v_k$ pa napako posamezne note; obe sta
+normalno porazdeljeni. Ob vsaki novi noti filter najprej z dosedanjo oceno $x_k^-$ določi
+nameravano noto, zato lahko deluje že med petjem. Nato oceno premakne proti odstopanju
+nove note, vendar le za omejen del razlike:
+\begin{equation}
+x_k = x_k^- + K_k \clip\left(z_k - x_k^-,\, \pm c\sqrt{S_k}\right).
+\end{equation}
+Utež $K_k$ je odvisna od tega, kako negotova je dosedanja ocena in kako natančno pevec
+poje, $\sqrt{S_k}$ pa je pričakovana velikost razlike. Ker je razlika omejena na $c$
+takšnih enot, ena slabo zapeta nota oceno uglasitve le malo premakne. Začetno uglasitev
+filter oceni iz prvih nekaj not. Vrednosti parametrov sem izbral na ločenem naboru
+melodij, ki ga nisem uporabil pri preverjanju.
+
+\emph{Uglaševalnik v realnem času} sproti zajema zvok z mikrofona in po vsakem kratkem
+bloku izračuna višino iz zadnjih nekaj desetink sekunde zvoka. Da prikazana nota ne bi
+utripala, se zamenja šele, ko je ton dovolj daleč od nje.
+
+Vsak poskus shrani uporabljene nastavitve in različice knjižnic, da ga je mogoče
+ponoviti. Za preverjanje nameravanih not sem napisal generator umetnega petja, pri
+katerem so ciljne note znane. Umetni pevec lahko poje z odmikom, s postopnim drsenjem
+uglasitve, z naključnimi napakami, s posameznimi izrazito slabo zapetimi notami, z
+vibratom in z zdrsi v note.
+
+\subsection{Spremembe glede na prijavljeno temo}
+
+Zbirka posnetkov petja~\cite{molina2014evaluation}, ki sem jo nameraval uporabiti, ni več
+dostopna. Nadomestil sem jo z javno zbirko vocadito~\cite{bittner2021vocadito}, ki
+vsebuje 40 posnetkov petja brez spremljave, pogosto posnetih s telefonom. Obe zbirki
+označujeta, kaj so pevci zapeli, ne pa, kaj so želeli zapeti, zato nameravane note
+zaenkrat preverjam le na umetnem petju. Uglaševalnik v realnem času sem po priporočilu
+asistenta omejil na osnovno različico s standardno uglasitvijo. Dodal pa sem natančnejše
+merjenje višine, ki ga prvotno nisem načrtoval.
+
+\subsection{Prvi rezultati}
+
+Napake pri merjenju višine in napake pri odločanju o nameravani noti vrednotim ločeno.
+Vsi trije modeli dobijo popolnoma enake izmerjene note, zato razlike med njimi izvirajo
+le iz načina določanja uglasitve.
+
+\emph{Umetno petje.} Program višino not izmeri na nekaj centov natančno in najde večino
+začetkov not. Tabela~\ref{tab:sint} in slika~\ref{fig:tocnost} kažeta, kako pogosto
+posamezni model pravilno določi nameravano noto. Ko pevec poje v standardni uglasitvi,
+so vsi trije modeli skoraj brezhibni. Ko uglasitev drsi, Kalmanov filter še vedno
+pravilno določi skoraj vse note, globalni model približno tri četrtine, standardni pa
+manj kot dve tretjini. Pri stalnem odmiku je najboljši globalni model, saj je Kalmanov
+filter v enem posnetku celotno melodijo določil za polton prenizko. Kadar pevec poje
+skoraj točno pol poltona narobe, so vsi modeli pravilni le v približno polovici primerov,
+kar je zaradi omenjene omejitve pričakovano.
+
+\begin{table}[t]
+\centering
+\caption{Delež pravilno določenih nameravanih not pri umetnem petju [\%]}
+\label{tab:sint}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+ & umetni pevec & A440 & globalni & Kalman \\
+\midrule
+A & poje v standardni uglasitvi  & 99,7 & 99,7 & 99,7 \\
+B & poje s stalnim odmikom       & 86,0 & \textbf{99,7} & 96,4 \\
+C & uglasitev drsi               & 63,9 & 75,6 & \textbf{99,1} \\
+D & drsi in zapoje slabe note    & 64,1 & 75,9 & \textbf{95,1} \\
+E & močan vibrato in zdrsi       & 92,0 & 99,0 & 99,4 \\
+F & odmik skoraj pol poltona     & 47,5 & 46,4 & 56,6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_accuracy}
+\caption{Delež pravilno določenih nameravanih not pri umetnem petju. Navpične črte kažejo
+negotovost povprečja čez 30 posnetkov, vodoravna črtica pa rezultat istega modela, če
+višine not poznamo natančno.}
+\label{fig:tocnost}
+\end{figure}
+
+\emph{Posamezne slabo zapete note.} Omejitev popravka zmanjša vpliv slabo zapete note na
+oceno uglasitve za približno petino, note za njo pa ostanejo večinoma pravilno določene
+(slika~\ref{fig:sledenje}). Še strožja omejitev bi vpliv dodatno zmanjšala, vendar bi
+filter potem prepočasi sledil drsenju uglasitve.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_tracking}
+\caption{Ocena uglasitve pri umetnem pevcu, ki mu uglasitev počasi pada in ki zapoje tri
+slabe note ($\times$). Kalmanov filter sledi spremembi, ena uglasitev za ves posnetek pa
+je ne more opisati.}
+\label{fig:sledenje}
+\end{figure}
+
+\emph{Zamik celotnega posnetka.} Ko isti posnetek umetno zvišam ali znižam, se ocena
+globalnega in Kalmanovega modela skoraj ne spremeni, ocena standardnega modela pa močno
+pade. Pri globalnem in Kalmanovem modelu se ne spremeni niti ocena razmikov med notami,
+kar sem v prijavi teme postavil kot zahtevo.
+
+\emph{Resnično petje.} Na testnem posnetku uradne izvedbe pYIN se moje meritve višine od
+uradnih razlikujejo le za nekaj centov. Rezultate na zbirki vocadito povzema
+tabela~\ref{tab:voc}. Izmerjene višine se dobro ujemajo z ročno popravljenimi,
+natančnejše merjenje pa je izboljšalo vse posnetke. Pri iskanju not sem se precej
+približal temu, kako se med seboj ujemata označevalca, vendar zaporedne note pogosto
+združim v eno. Najpomembnejša ugotovitev je, da resnični pevci odstopajo od poltonov
+precej bolj kot moji umetni. Njihove note so pogosto daleč od najbližjega poltona, zato
+je pri večini posnetkov odločitev o nameravani noti brez znane melodije negotova. Globalni
+model je pri večini posnetkov boljši od standardnega, Kalmanov filter pa na teh kratkih
+posnetkih še ni boljši od globalnega, ker deloma sledi tudi naključnim napakam pevca.
+
+\begin{table}[t]
+\centering
+\caption{Ujemanje s prvim označevalcem na zbirki vocadito (mediana čez 40 posnetkov)}
+\label{tab:voc}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & naš sistem & drugi označevalec \\
+\midrule
+napaka izmerjene višine [cent] & 3,3  & -- \\
+ujemanje začetkov not (F)      & 0,75 & 0,83 \\
+ujemanje začetkov in višin (F) & 0,70 & 0,75 \\
+\bottomrule
+\multicolumn{3}{@{}l}{\footnotesize Mera F je 1 pri popolnem ujemanju.}
+\end{tabular}
+\end{table}
+
+\emph{Realni čas.} Uglaševalnik daje pri sprotnem računanju enake rezultate kot pri obdelavi
+celotnega posnetka. Od spremembe višine do prikaza na zaslonu mine okoli 70 milisekund,
+kar je za uglaševalnik dovolj hitro. Izkazalo se je, da prikazana nota pri tonu blizu meje
+med notama utripa, dokler meja za menjavo note ni širša od vibrata.
+
+% ============================================================================
+\section{Nadaljnji koraki}
+
+\begin{enumerate}
+\item \emph{Kalmanov filter na resničnem petju.} Natančnost pevca bom ocenil iz samega
+posnetka, za analizo celotnih posnetkov pa dodal glajenje, ki upošteva tudi poznejše
+note~\cite{rauch1965rts}. Umetne pevce bom prilagodil temu, kar sem izmeril pri
+resničnih. Cilj je, da bo Kalmanov filter na resničnem petju vsaj tako dober kot globalni
+model, pri drsenju uglasitve pa bo ohranil prednost.
+\item \emph{Posnetki z znanimi nameravanimi notami.} Posnel bom svoj glas, ko pojem znane
+melodije in lestvice, tako da bo notni zapis določal nameravane note. Posnel bom tudi
+kitaro, ki jo bom namenoma uglasil nekoliko previsoko ali prenizko. Pri kitari bodo znane
+tako note kot odmik od standardne uglasitve, zato bom lahko modele preveril na resničnem
+zvoku. Posnetke bom pregledal tudi v programu Tony.
+\item \emph{Iskanje not.} Izboljšal bom ločevanje zaporednih not pri hitrejšem petju in ga
+primerjal z uradno izvedbo pYIN.
+\item \emph{Primerjava uglaševalnikov}, kot sem jo napovedal v prijavi teme: iskanje
+najmočnejše frekvence, YIN, pYIN, CREPE in PESTO glede na natančnost in hitrost. Uporabil
+bom kitarske tone iz javne zbirke NSynth~\cite{engel2017nsynth}, svoje posnetke kitare in
+zbirko vocadito.
+\end{enumerate}
+
+Program je večinoma dokončan, zato bom preostali čas po priporočilu asistenta približno
+enakomerno razdelil med primerjave in pisanje končnega poročila.
+
+% ============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{mauch2014intonation}
+M.~Mauch, K.~Frieler in S.~Dixon, »Intonation in unaccompanied singing: Accuracy, drift,
+and a model of reference pitch memory,« \emph{J. Acoust. Soc. Am.}, let.~136, št.~1,
+str.~401--411, 2014.
+
+\bibitem{decheveigne2002yin}
+A.~de~Cheveigné in H.~Kawahara, »YIN, a fundamental frequency estimator for speech and
+music,« \emph{J. Acoust. Soc. Am.}, let.~111, št.~4, str.~1917--1930, 2002.
+
+\bibitem{mauch2014pyin}
+M.~Mauch in S.~Dixon, »pYIN: A fundamental frequency estimator using probabilistic
+threshold distributions,« v \emph{Proc. IEEE ICASSP}, 2014.
+
+\bibitem{mauch2015tony}
+M.~Mauch, C.~Cannam, R.~Bittner, G.~Fazekas, J.~Salamon, J.~Dai, J.~Bello in S.~Dixon,
+»Computer-aided melody note transcription using the Tony software: Accuracy and
+efficiency,« v \emph{Proc. 1st TENOR}, 2015.
+
+\bibitem{kim2018crepe}
+J.~W.~Kim, J.~Salamon, P.~Li in J.~P.~Bello, »CREPE: A convolutional representation for
+pitch estimation,« v \emph{Proc. IEEE ICASSP}, 2018.
+
+\bibitem{riou2023pesto}
+A.~Riou, S.~Lattner, G.~Hadjeres in G.~Peeters, »PESTO: Pitch estimation with
+self-supervised transposition-equivariant objective,« v \emph{Proc. 24th ISMIR}, 2023.
+
+\bibitem{wang2021mirst500}
+J.-Y.~Wang in J.-S.~R.~Jang, »On the preparation and validation of a large-scale dataset
+of singing transcription,« v \emph{Proc. IEEE ICASSP}, 2021.
+
+\bibitem{molina2014evaluation}
+E.~Molina, A.~M.~Barbancho, L.~J.~Tardón in I.~Barbancho, »Evaluation framework for
+automatic singing transcription,« v \emph{Proc. 15th ISMIR}, 2014.
+
+\bibitem{raffel2014mireval}
+C.~Raffel, B.~McFee, E.~J.~Humphrey, J.~Salamon, O.~Nieto, D.~Liang in D.~P.~W.~Ellis,
+»mir\_eval: A transparent implementation of common MIR metrics,« v \emph{Proc. 15th
+ISMIR}, 2014.
+
+\bibitem{dressler2007tuning}
+K.~Dressler in S.~Streich, »Tuning frequency estimation using circular statistics,« v
+\emph{Proc. 8th ISMIR}, 2007.
+
+\bibitem{huber1964robust}
+P.~J.~Huber, »Robust estimation of a location parameter,« \emph{Ann. Math. Stat.},
+let.~35, št.~1, str.~73--101, 1964.
+
+\bibitem{kalman1960}
+R.~E.~Kalman, »A new approach to linear filtering and prediction problems,« \emph{J.
+Basic Eng.}, let.~82, št.~1, str.~35--45, 1960.
+
+\bibitem{bittner2021vocadito}
+R.~M.~Bittner, K.~Pasalo, J.~J.~Bosch, G.~Meseguer-Brocal in D.~Rubinstein, »vocadito: A
+dataset of solo vocals with $f_0$, note, and lyric annotations,« arXiv:2110.05580, 2021.
+
+\bibitem{rauch1965rts}
+H.~E.~Rauch, F.~Tung in C.~T.~Striebel, »Maximum likelihood estimates of linear dynamic
+systems,« \emph{AIAA J.}, let.~3, št.~8, str.~1445--1450, 1965.
+
+\bibitem{engel2017nsynth}
+J.~Engel, C.~Resnick, A.~Roberts, S.~Dieleman, M.~Norouzi, D.~Eck in K.~Simonyan,
+»Neural audio synthesis of musical notes with WaveNet autoencoders,« v \emph{Proc.
+ICML}, 2017.
+
+\end{thebibliography}
+
+\end{document}

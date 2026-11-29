@@ -39,7 +39,7 @@ from notedetector.tuning import KalmanParams  # noqa: E402
 
 OUT = ROOT / "results" / "synthetic_eval"
 SC_LABEL = {"A_in_tune": "A\nuglašen", "B_offset": "B\nodmik", "C_drift": "C\ndrsenje",
-            "D_drift_isolated": "D\ndrs.+napake", "E_vibrato_glides": "E\nvibrato",
+            "D_drift_isolated": "D\nslabe note", "E_vibrato_glides": "E\nvibrato",
             "F_boundary": "F\nodmik ±50"}
 MAIN_MODELS = ["standard", "global", "kalman"]
 METRICS = ["intended_acc", "intended_acc_transp_inv", "intended_acc_e2e", "tuning_mae_cents",
@@ -294,8 +294,7 @@ def draw_figures(summary, tracking_seed: int) -> None:
     ex = fig_tracking(tracking_seed, OUT / "fig_tracking.pdf")
     gt = ex["gt"]
     plot_analysis(ex["track"], ex["notes"], ex["results"][("measured", "kalman")],
-                  OUT / "fig_synthetic_analysis.pdf", true_tuning=(gt.onset, gt.tuning),
-                  title=f"sintetični posnetek D, seme {tracking_seed}")
+                  OUT / "fig_synthetic_analysis.pdf", true_tuning=(gt.onset, gt.tuning))
 
 
 if __name__ == "__main__":
